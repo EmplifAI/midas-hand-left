@@ -8,7 +8,7 @@ A left-hand version of [MIDAS Hand](https://midas-hand.com), the open-source tac
 
 **Status: checked in CAD and simulation only. No physical left hand has been built yet.** This is an unofficial derivative.
 
-[Video](media/midas_left_hand_en.mp4) | [3D assembly guide](https://emplifai.github.io/midas-hand-left/guide/assembly_en.html) (or download `guide/assembly_en.html` and open it; it is one self-contained file)
+[Video](media/midas_left_hand_en.mp4) | [3D assembly guide](https://emplif.ai/guides/midas-hand-left/assembly_en.html) (or download `guide/assembly_en.html` and open it; it is one self-contained file)
 
 ## Assembled hands
 

@@ -4,7 +4,7 @@
 
 ![動画](media/preview.gif)
 
-[動画（日本語）](media/midas_left_hand_ja.mp4) ／ [3D組み立て手順書](https://emplifai.github.io/midas-hand-left/guide/assembly_ja.html)（`guide/assembly_ja.html` を保存して開くこともできます）
+[動画（日本語）](media/midas_left_hand_ja.mp4) ／ [3D組み立て手順書](https://emplif.ai/guides/midas-hand-left/assembly_ja.html)（`guide/assembly_ja.html` を保存して開くこともできます）
 
 2026-12-31。[MIDAS Hand](https://midas-hand.com)（RoMeLa, UCLA）の右手から作った、非公式の派生です。**CAD・シミュレーション上の確認まで。実物は未製作。**
 
