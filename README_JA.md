@@ -8,6 +8,9 @@
 
 2026-12-31。[MIDAS Hand](https://midas-hand.com)（RoMeLa, UCLA）の右手から作った、非公式の派生です。**CAD・シミュレーション上の確認まで。実物は未製作。**
 
+## 組立済みの購入
+EmplifAI では組立済みの MIDAS Hand を販売しています。左手・両手もお見積もりします（左手は受注製作）: [emplif.ai/service/midas-hand](https://emplif.ai/service/midas-hand)
+
 ## 入っている物
 | 内容 | 場所 |
 |---|---|

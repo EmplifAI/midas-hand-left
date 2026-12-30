@@ -10,6 +10,10 @@ A left-hand version of [MIDAS Hand](https://midas-hand.com), the open-source tac
 
 [Video](media/midas_left_hand_en.mp4) | [3D assembly guide](https://emplifai.github.io/midas-hand-left/guide/assembly_en.html) (or download `guide/assembly_en.html` and open it; it is one self-contained file)
 
+## Assembled hands
+
+EmplifAI sells assembled MIDAS Hands and also takes quote requests for left hands and right-left pairs. Left hands are built to order: [emplif.ai/en/service/midas-hand](https://emplif.ai/en/service/midas-hand)
+
 ## Contents
 
 | What | Where |
