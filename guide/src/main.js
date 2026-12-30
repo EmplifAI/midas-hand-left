@@ -1,0 +1,51 @@
+// 3D手順書の再生機。window.GUIDE = {title, mesh:{名前:{v,i,o,s,w}}, inst:{番号:{m,c,t}}, ch, sc}。長さはmm、+Z=手の甲側、+Y=指先側
+import * as T from 'three';
+import {OrbitControls} from './lib/OrbitControls.js';
+const D=window.GUIDE,$=s=>document.querySelector(s),V=a=>new T.Vector3(...a),ez=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t));
+const box=$('#stage'),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;box.prepend(R.domElement);
+const S=new T.Scene();S.background=new T.Color('#eceef1');const cam=new T.PerspectiveCamera(28,1,2,5000);cam.up.set(0,0,1);
+const O=new OrbitControls(cam,R.domElement);O.enableDamping=true;O.minDistance=20;O.maxDistance=1200;let held=false;O.addEventListener('start',()=>held=true);
+S.add(new T.HemisphereLight('#ffffff','#c9ccd2',1.8));const sun=new T.DirectionalLight('#fff7ec',1.9);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-170,right:170,top:170,bottom:-170,near:10,far:900});sun.shadow.bias=-.0006;sun.shadow.normalBias=.35;S.add(sun,sun.target);const fl=new T.DirectionalLight('#dfe9ff',.9);S.add(fl,fl.target);
+const COL={shared:'#7fa9e8',left:'#a884dd',servo:'#2b2e34',metal:'#c3c8cf',pad:'#f3f3f1',pcb:'#2c8a56',bearing:'#dfe3e8'},ON='#ff7a1f';
+const buf=s=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer},GE={},P={};
+function geo(n){if(GE[n])return GE[n];const q=D.mesh[n],v=new Uint16Array(buf(q.v)),I=q.w==2?new Uint16Array(buf(q.i)):new Uint32Array(buf(q.i)),p=new Float32Array(I.length*3),N=new Float32Array(I.length*3);
+ // 角は残し、曲面だけなめらかに見せる（面の法線を30°以内でまとめる）
+ const fn=new Float32Array(I.length),at=new Map();for(let k=0;k<I.length;k++)for(let a=0;a<3;a++)p[k*3+a]=v[I[k]*3+a]*q.s[a]+q.o[a];
+ const nf=I.length/3,fx=new Float32Array(nf*3);for(let f=0;f<nf;f++){const i=f*9,ux=p[i+3]-p[i],uy=p[i+4]-p[i+1],uz=p[i+5]-p[i+2],wx=p[i+6]-p[i],wy=p[i+7]-p[i+1],wz=p[i+8]-p[i+2];fx[f*3]=uy*wz-uz*wy;fx[f*3+1]=uz*wx-ux*wz;fx[f*3+2]=ux*wy-uy*wx}
+ const head=new Int32Array(v.length/3).fill(-1),nx=new Int32Array(I.length);for(let k=0;k<I.length;k++){nx[k]=head[I[k]];head[I[k]]=k}
+ const L=f=>Math.hypot(fx[f*3],fx[f*3+1],fx[f*3+2])||1e-12;for(let k=0;k<I.length;k++){const f=k/3|0,l=L(f);let x=0,y=0,z=0;for(let j=head[I[k]];j>=0;j=nx[j]){const g=j/3|0,d=(fx[f*3]*fx[g*3]+fx[f*3+1]*fx[g*3+1]+fx[f*3+2]*fx[g*3+2])/(l*L(g));if(d>.87){x+=fx[g*3];y+=fx[g*3+1];z+=fx[g*3+2]}}const m=Math.hypot(x,y,z)||1;N[k*3]=x/m;N[k*3+1]=y/m;N[k*3+2]=z/m}
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.computeBoundingBox();return GE[n]=g}
+function part(i){if(P[i])return P[i];const q=D.inst[i],g=new T.Group(),m=new T.Mesh(geo(q.m),new T.MeshStandardMaterial({color:COL[q.c],roughness:q.c=='metal'||q.c=='bearing'?.55:.6,metalness:q.c=='metal'||q.c=='bearing'?.2:.05,side:T.DoubleSide}));
+ m.castShadow=m.receiveShadow=true;m.matrixAutoUpdate=false;const t=q.t;m.matrix.set(t[0],t[1],t[2],t[3],t[4],t[5],t[6],t[7],t[8],t[9],t[10],t[11],0,0,0,1);g.add(m);g.userData={m,c:new T.Color(COL[q.c]),b:geo(q.m).boundingBox.clone().applyMatrix4(m.matrix)};S.add(g);return P[i]=g}
+const ar=new T.Group();{const m=new T.MeshBasicMaterial({color:'#0a6cff'}),a=new T.Mesh(new T.CylinderGeometry(.9,.9,12,20),m),b=new T.Mesh(new T.ConeGeometry(2.6,6,24),m);a.position.y=-12;b.position.y=-3;ar.add(a,b);S.add(ar)}
+const wires=new T.Group();S.add(wires);let cur=0,t0=0,cf=null,ct=null,cw=0,chh=0;const now=()=>performance.now()/1000,SC=D.sc;
+const vec=(a,j)=>a.screw?a.d[j]:a.d,actP=s=>s.act.flatMap(a=>a.p);
+function fit(s,asp){const pts=[],add=(i,o)=>{const b=part(i).userData.b;for(let k=0;k<8;k++)pts.push(new T.Vector3(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).add(o))},Z0=new T.Vector3();
+ (s.fit||s.vis).forEach(i=>add(i,Z0));s.act.forEach(a=>{const big=a.p.length>30;a.p.forEach((i,j)=>{if(s.fit&&big)return;add(i,Z0);if(!big)add(i,V(vec(a,j)).multiplyScalar(.8))})});
+ const e=s.el*Math.PI/180,z=s.az*Math.PI/180,d=V([Math.cos(e)*Math.cos(z),Math.cos(e)*Math.sin(z),Math.sin(e)]),r=V([0,0,1]).cross(d).normalize(),u=d.clone().cross(r),q=[1e9,-1e9,1e9,-1e9,1e9,-1e9];
+ for(const p of pts)[r,u,d].forEach((x,k)=>{const w=p.dot(x);q[2*k]=Math.min(q[2*k],w);q[2*k+1]=Math.max(q[2*k+1],w)});
+ const c=r.clone().multiplyScalar((q[0]+q[1])/2).addScaledVector(u,(q[2]+q[3])/2).addScaledVector(d,(q[4]+q[5])/2),th=Math.tan(14*Math.PI/180),L=Math.max(Math.max(14,(q[3]-q[2])/2)/(th*.84),Math.max(14,(q[1]-q[0])/2)/(th*asp*.84))+(q[5]-q[4])/2;return[c.clone().addScaledVector(d,L),c]}
+function paint(s){const on=new Set(actP(s)),v=new Set(s.vis),see=new Set(s.see);s.vis.concat([...on]).forEach(part);for(const i in P){const g=P[i],k=+i,a=on.has(k);g.position.set(0,0,0);g.visible=a||v.has(k);const m=g.userData.m.material;m.color.copy(g.userData.c);if(a)m.color.lerp(new T.Color(ON),.88);const o=see.has(k)?.3:1;if(m.transparent!=o<1){m.transparent=o<1;m.needsUpdate=true}m.opacity=o;m.depthWrite=o==1}
+ wires.clear();for(const w of s.wire){const c=new T.CatmullRomCurve3(w.p.map(V),false,'centripetal'),n=Math.max(6,Math.round(c.getLength()/3.2));for(let k=0;k<=n;k++){const b=new T.Mesh(new T.SphereGeometry(.95,12,8),new T.MeshBasicMaterial({color:w.c,depthTest:false}));b.renderOrder=9;b.position.copy(c.getPoint(k/n));wires.add(b)}}}
+function pose(s,u){const tot=Math.max(3,...s.act.map(a=>a.at+a.dur+(a.screw?.12*a.p.length:0)+1.6)),t=(u-.5)%(tot+.6);ar.visible=false;let shown=false;
+ s.act.forEach(a=>a.p.forEach((i,j)=>{const x=(t-a.at-(a.screw?.12*j:0))/a.dur,k=ez(x),g=P[i],d=V(vec(a,j));if(a.v){const q=Math.min(1,Math.max(0,x));g.position.copy(d).multiplyScalar(1-ez(q*2-1)).addScaledVector(V(a.v),1-ez(q*2))}else g.position.copy(d).multiplyScalar(1-k);
+  if(!shown&&!j&&x<1){shown=true;const b=new T.Box3();(a.screw?[i]:a.p).forEach(q=>b.union(P[q].userData.b));const n=d.clone().normalize().negate(),c=b.getCenter(new T.Vector3()),h=b.getSize(new T.Vector3()).multiplyScalar(.5),e=Math.abs(n.x)*h.x+Math.abs(n.y)*h.y+Math.abs(n.z)*h.z,z=a.screw?.45:Math.min(2,Math.max(.7,d.length()/40));ar.visible=true;ar.scale.setScalar(z);ar.position.copy(c).add(g.position).addScaledVector(n,-(e+2));ar.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),n)}}))}
+const key=k=>'midasL-'+k,get=k=>{try{return localStorage.getItem(key(k))}catch{return null}},put=(k,v)=>{try{localStorage.setItem(key(k),v)}catch{}};
+const sunAt=(c,z)=>{const e=z<0?-1:1;sun.target.position.copy(c);sun.position.copy(c).add(V([120,-170,300*e]));fl.target.position.copy(c);fl.position.copy(c).add(V([-200,120,60*e]))};
+const cks=(s,n)=>s.ck.map((x,j)=>`<label><input type="checkbox" data-k="c${n}-${j}"${get(`c${n}-${j}`)?' checked':''}><span>${x}</span></label>`).join('');
+document.addEventListener('change',e=>{const k=e.target.dataset?.k;if(k)put(k,e.target.checked?1:'')});
+function go(i,cut){cur=Math.max(0,Math.min(SC.length-1,i));const s=SC[cur];history.replaceState(null,'','#'+cur);held=false;t0=now();const d3=!!s.vis;$('#page').style.display=d3?'none':'';R.domElement.style.visibility=d3?'':'hidden';$('#hint').style.display=$('#legend').style.display=d3?'':'none';
+ if(d3){paint(s);ct=fit(s,box.clientWidth/box.clientHeight);cf=cut?null:[cam.position.clone(),O.target.clone()];if(cut){cam.position.copy(ct[0]);O.target.copy(ct[1])}sunAt(ct[1],s.el)}else{$('#page').innerHTML=`<h2>${s.t}</h2>`+s.html;$('#page').scrollTop=0}
+ const ix=SC.filter(x=>x.ch==s.ch),k=ix.indexOf(s);$('#n').textContent=D.ch[s.ch];$('#t').textContent=s.t;$('#d').innerHTML=s.d||'';$('#w').innerHTML=s.w||'';$('#w').style.display=s.w?'':'none';$('#ck').innerHTML=cks({ck:s.ck||[]},cur);
+ $('#cnt').textContent=`${k+1} / ${ix.length}（全体 ${cur+1} / ${SC.length}）`;$('#dots').innerHTML=ix.map((_,j)=>`<i class="${j==k?'on':j<k?'done':''}"></i>`).join('');$('#prev').disabled=!cur;$('#next').disabled=cur==SC.length-1;$('#next').textContent=cur==SC.length-1?'おわり':'次へ';$('#again').style.visibility=d3&&s.act.length?'':'hidden';$('#txt').scrollTop=0;[...$('#toc').children].forEach((b,j)=>b.className=j==s.ch?'on':'')}
+let all=false,made=false;async function overview(v){all=v;$('#all').style.display=v?'block':'none';if(!v){cw=0;go(cur,true);return}if(made)return;made=true;const a=$('#allb');let c=-1;
+ SC.forEach((s,i)=>{if(s.ch!=c){c=s.ch;a.insertAdjacentHTML('beforeend',`<h2>${D.ch[c]}</h2>`)}a.insertAdjacentHTML('beforeend',`<section class="${s.vis?'':'wide'}"><h3>${i+1}. ${s.t}</h3>${s.vis?`<img id="im${i}" data-i="${i}" alt="${s.t}"><p>${s.d}</p>${s.w?`<p class="w">${s.w}</p>`:''}<div class="ck">${cks(s,i)}</div>`:s.html}</section>`)});
+ for(let i=0;i<SC.length;i++){if(!SC[i].vis)continue;$('#im'+i).src=shot(i,880,560,1.05);await new Promise(r=>setTimeout(r,0))}}
+function shot(i,w,h,u){const s=SC[i];R.setPixelRatio(1);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();paint(s);const c=fit(s,w/h);cam.position.copy(c[0]);cam.lookAt(c[1]);sunAt(c[1],s.el);pose(s,u);R.render(S,cam);const q=R.domElement.toDataURL('image/jpeg',.86);R.setPixelRatio(Math.min(2,devicePixelRatio));return q}
+window.shot=shot;window.SCN=SC.length;
+D.ch.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>go(SC.findIndex(s=>s.ch==i));$('#toc').append(b)});
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);$('#again').onclick=()=>{t0=now();held=false;cf=[cam.position.clone(),O.target.clone()]};$('#menuall').onclick=()=>overview(true);$('#back').onclick=()=>overview(false);
+addEventListener('keydown',e=>{if(all)return;if(e.key=='ArrowRight')go(cur+1);if(e.key=='ArrowLeft')go(cur-1)});
+function frame(){requestAnimationFrame(frame);if(all)return;const s=SC[cur];if(!s.vis)return;const w=box.clientWidth,h=box.clientHeight;if(w!=cw||h!=chh){cw=w;chh=h;R.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();if(!held){ct=fit(s,w/h);cam.position.copy(ct[0]);O.target.copy(ct[1]);cf=null}}
+ const u=now()-t0;if(cf&&!held){const k=ez(u/.9);cam.position.lerpVectors(cf[0],ct[0],k);O.target.lerpVectors(cf[1],ct[1],k);if(k>=1)cf=null}pose(s,u);O.update();R.render(S,cam)}
+const HS=location.hash,h0=HS.match(/^#(\d+)/);go(h0?+h0[1]:0,true);if(HS=='#all')overview(true);frame();

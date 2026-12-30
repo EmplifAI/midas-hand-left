@@ -1,0 +1,18 @@
+part_number,description,qty_per_left_hand,note
+XM335-T323-T,Dynamixel actuator with horn,13,ROBOTIS
+902-0161-300,"Dynamixel Starter Kit (U2D2, power hub)",1,ROBOTIS
+903-0249-000,TTL X3P cable 180 mm,1 pack of 10,ROBOTIS
+PX6AX-GEN3-DP-S2015-Elite,Finger tactile sensor,3,Paxini
+PX6AX-GEN3-DP-M2826-Omega,Thumb tactile sensor,1,Paxini
+DF53_280,Tactile sensor cable 280 mm,4,Paxini
+-,Paxini high-speed communication board,1,Paxini
+-,TTL communication board,1,https://github.com/midas-hand-org/midas_hand_communication_board
+MR117-2RS,Actuator bearing 7x11x3 mm,13,
+681XZZ,Linkage bearing 1.5x4x2 mm,18,
+-,Dowel pin 1.5x8 mm,15,
+SHS M2x6,Socket head screw,52,two fewer than the right hand
+PHS M2x4,Pan head screw,98,
+CHS M1.7x4,Cheese head screw,36,included with motors
+FHS M2x6,Flat head horn screw,13,included with motors
+SHS M1.4x4,Socket head screw,15,
+SHS M1.6x16,Socket head screw,4,

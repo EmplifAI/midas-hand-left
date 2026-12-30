@@ -1,0 +1,28 @@
+part,qty,group,material,file
+Palm_Bottom,1,left-only,PLA,cad/left_only_stl/LH_Palm_Bottom.stl
+Palm_Cover,1,left-only,PLA,cad/left_only_stl/LH_Palm_Cover.stl
+Palm_TPU_Palm,1,left-only,TPU 95A,cad/left_only_stl/LH_Palm_TPU_Palm.stl
+Palm_Top,1,left-only,PLA,cad/left_only_stl/LH_Palm_Top.stl
+Thumb_CMC_Fixture,1,left-only,PLA,cad/left_only_stl/LH_Thumb_CMC_Fixture.stl
+Thumb_CMC_Joint_Bearing_Holder,1,left-only,PLA,cad/left_only_stl/LH_Thumb_CMC_Joint_Bearing_Holder.stl
+Thumb_CMC_Joint_Servo_Horn,1,left-only,PLA,cad/left_only_stl/LH_Thumb_CMC_Joint_Servo_Horn.stl
+Finger_DIP,3,shared with right,PLA,cad/shared_right_stl/Finger_DIP.stl
+Finger_DIP_Linkage,3,shared with right,PLA,cad/shared_right_stl/Finger_DIP_Linkage.stl
+Finger_DIP_Linkage_Base,3,shared with right,PLA,cad/shared_right_stl/Finger_DIP_Linkage_Base.stl
+Finger_MCP_Roll_Bearing_Holder,3,shared with right,PLA,cad/shared_right_stl/Finger_MCP_Roll_Bearing_Holder.stl
+Finger_MCP_Roll_Horn,3,shared with right,PLA,cad/shared_right_stl/Finger_MCP_Roll_Horn.stl
+Finger_Side_Phlange_Bearing_Holder,3,shared with right,PLA,cad/shared_right_stl/Finger_Side_Phlange_Bearing_Holder.stl
+Finger_Side_Phlange_Horn,3,shared with right,PLA,cad/shared_right_stl/Finger_Side_Phlange_Horn.stl
+Finger_Wire_Fixture,3,shared with right,PLA,cad/shared_right_stl/Finger_Wire_Fixture.stl
+PCB_Fixture,1,shared with right,PLA,cad/shared_right_stl/PCB_Fixture.stl
+Palm_Cover_Cap,1,shared with right,PLA,cad/shared_right_stl/Palm_Cover_Cap.stl
+Palm_Wire_Fixture,1,shared with right,PLA,cad/shared_right_stl/Palm_Wire_Fixture.stl
+Servo_Bearing_Holder,4,shared with right,PLA,cad/shared_right_stl/Servo_Bearing_Holder.stl
+Servo_Horn,4,shared with right,PLA,cad/shared_right_stl/Servo_Horn.stl
+Thumb_DIP_1,1,shared with right,PLA,cad/shared_right_stl/Thumb_DIP_1.stl
+Thumb_DIP_2,1,shared with right,PLA,cad/shared_right_stl/Thumb_DIP_2.stl
+Thumb_Wire_Fixture_1,1,shared with right,PLA,cad/shared_right_stl/Thumb_Wire_Fixture_1.stl
+Thumb_Wire_Fixture_2,2,shared with right,PLA,cad/shared_right_stl/Thumb_Wire_Fixture_2.stl
+Thumb_Wire_Fixture_3,1,shared with right,PLA,cad/shared_right_stl/Thumb_Wire_Fixture_3.stl
+Thumb_Wire_Fixture_4,1,shared with right,PLA,cad/shared_right_stl/Thumb_Wire_Fixture_4.stl
+U2D2_Mounting_Lock,3,shared with right,PLA,cad/shared_right_stl/U2D2_Mounting_Lock.stl

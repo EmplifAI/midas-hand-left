@@ -1,0 +1,4 @@
+.DS_Store
+__pycache__/
+cad/Left_Hand_Assembly_A1.step
+guide/src/bundle.js
